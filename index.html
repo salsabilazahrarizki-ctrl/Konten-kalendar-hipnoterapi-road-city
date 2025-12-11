@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalender Konten Hipnoterapi: Road to City</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        stone: {
+                            50: '#fafaf9',
+                            100: '#f5f5f4',
+                            200: '#e7e5e4',
+                            300: '#d6d3d1',
+                            400: '#a8a29e',
+                            500: '#78716c',
+                            600: '#57534e',
+                            700: '#44403c',
+                            800: '#292524',
+                            900: '#1c1917',
+                        },
+                        clay: {
+                            100: '#f5e6e0',
+                            200: '#eaccbf',
+                            300: '#ddb29f',
+                            400: '#d09880',
+                            500: '#c37e61',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #fafaf9; /* stone-50 */
+            color: #44403c; /* stone-700 */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Chosen Palette: Warm Neutrals (Stone, Sand, Soft Clay) -->
+    <!-- Application Structure Plan: 
+         1. Header: Branding and Global Progress Tracker.
+         2. Strategic Dashboard: High-level view of the 4-week strategy using charts (Theme Mix & Emotional Journey).
+         3. Content Explorer: The core interactive section. Tabbed navigation for 4 weeks. Grid of daily cards.
+         4. Card Detail Interaction: Clicking a card expands/modals the full content, allowing "Copy" and "Mark Done".
+         Why: The user needs to see the "Big Picture" first (Strategy) before diving into the "Daily Tasks" (Execution). 
+         The dashboard reinforces the 'Why', while the explorer handles the 'What' and 'When'.
+    -->
+    <!-- Visualization & Content Choices:
+         1. Doughnut Chart: Shows the distribution of the 4 Content Pillars (Education, Problem, Trust, Value). Goal: Inform balance.
+         2. Line Chart: Visualizes the "Emotional Intensity" or "Funnel Stage" over the 30 days. Goal: Show the strategic arc.
+         3. Interactive Cards: Replaces a boring list. Allows focus on specific days.
+         4. Progress Bar: Gamifies the completion of the 30-day challenge.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Header Section -->
+    <header class="bg-white border-b border-stone-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-2xl font-bold text-stone-800 tracking-tight">Road to City <span class="text-clay-500 font-light">Content Planner</span></h1>
+                <p class="text-sm text-stone-500">30 Hari Menuju Kedamaian Batin</p>
+            </div>
+            <div class="w-full md:w-1/3 flex flex-col gap-1">
+                <div class="flex justify-between text-xs font-medium text-stone-600">
+                    <span>Progress Kampanye</span>
+                    <span id="progress-text">0/30 Selesai</span>
+                </div>
+                <div class="w-full bg-stone-100 rounded-full h-2.5 overflow-hidden">
+                    <div id="progress-bar" class="bg-clay-500 h-2.5 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-12">
+
+        <!-- Section 1: Strategic Overview (Dashboard) -->
+        <section class="space-y-6">
+            <div class="max-w-3xl">
+                <h2 class="text-xl font-semibold text-stone-800 border-l-4 border-clay-400 pl-3">Peta Strategi Konten</h2>
+                <p class="mt-2 text-stone-600 leading-relaxed">
+                    Bagian ini memberikan gambaran visual tentang bagaimana narasi "Road to City" dibangun selama 30 hari. 
+                    Kami memadukan edukasi lembut, penyadaran masalah, pembangunan kepercayaan, hingga penawaran nilai yang kuat. 
+                    Gunakan data ini untuk memastikan setiap minggu memiliki fokus emosional yang tepat.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Chart 1: Content Pillars Distribution -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100 flex flex-col">
+                    <h3 class="text-sm font-medium text-stone-500 uppercase tracking-wider mb-4 text-center">Komposisi Pilar Konten</h3>
+                    <div class="flex-grow flex items-center justify-center">
+                        <div class="chart-container">
+                            <canvas id="pillarChart"></canvas>
+                        </div>
+                    </div>
+                    <p class="text-xs text-center text-stone-400 mt-4">Distribusi seimbang antara Edukasi, Masalah, Trust, dan Value.</p>
+                </div>
+
+                <!-- Chart 2: Emotional Journey -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100 flex flex-col">
+                    <h3 class="text-sm font-medium text-stone-500 uppercase tracking-wider mb-4 text-center">Arus Emosional Audiens</h3>
+                    <div class="flex-grow flex items-center justify-center">
+                        <div class="chart-container">
+                            <canvas id="emotionalChart"></canvas>
+                        </div>
+                    </div>
+                    <p class="text-xs text-center text-stone-400 mt-4">Perjalanan rasa dari Penasaran &rarr; Relate &rarr; Yakin &rarr; Bertindak.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Interactive Content Calendar -->
+        <section id="calendar-section" class="space-y-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div class="max-w-2xl">
+                    <h2 class="text-xl font-semibold text-stone-800 border-l-4 border-clay-400 pl-3">Eksplorasi Konten Harian</h2>
+                    <p class="mt-2 text-stone-600 text-sm">
+                        Pilih minggu di bawah ini untuk melihat detail konten. Klik pada kartu hari untuk melihat caption lengkap, menyalin teks, dan menandai konten sebagai "Sudah Diposting".
+                    </p>
+                </div>
+                <!-- Week Selector Tabs -->
+                <div class="flex bg-stone-200 p-1 rounded-lg overflow-x-auto scrollbar-hide w-full md:w-auto">
+                    <button onclick="switchWeek(1)" id="tab-week-1" class="flex-1 md:flex-none px-4 py-2 text-sm font-medium rounded-md transition-all whitespace-nowrap bg-white text-stone-800 shadow-sm">Minggu 1</button>
+                    <button onclick="switchWeek(2)" id="tab-week-2" class="flex-1 md:flex-none px-4 py-2 text-sm font-medium rounded-md transition-all whitespace-nowrap text-stone-500 hover:text-stone-700">Minggu 2</button>
+                    <button onclick="switchWeek(3)" id="tab-week-3" class="flex-1 md:flex-none px-4 py-2 text-sm font-medium rounded-md transition-all whitespace-nowrap text-stone-500 hover:text-stone-700">Minggu 3</button>
+                    <button onclick="switchWeek(4)" id="tab-week-4" class="flex-1 md:flex-none px-4 py-2 text-sm font-medium rounded-md transition-all whitespace-nowrap text-stone-500 hover:text-stone-700">Minggu 4</button>
+                </div>
+            </div>
+
+            <!-- Dynamic Week Header -->
+            <div id="week-header" class="bg-clay-100 border border-clay-200 rounded-lg p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div>
+                    <h3 id="week-title" class="text-lg font-bold text-stone-800">Minggu 1: Awareness & Edukasi Dasar</h3>
+                    <p id="week-desc" class="text-sm text-stone-600">Membangun fondasi pemahaman tentang hipnoterapi dan mengundang audiens untuk mulai mengenali kebutuhan batin mereka.</p>
+                </div>
+                <div class="text-3xl text-clay-400 opacity-50 font-bold hidden md:block" id="week-number">01</div>
+            </div>
+
+            <!-- Content Grid -->
+            <div id="content-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Cards will be injected here via JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-800 text-stone-400 py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-sm">&copy; 2025 Road to City Campaign Manager. Dibuat untuk Hipnoterapi Profesional.</p>
+        </div>
+    </footer>
+
+    <!-- Detail Modal -->
+    <div id="detail-modal" class="fixed inset-0 bg-stone-900/50 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden transform transition-all scale-100">
+            <div class="p-6 md:p-8 space-y-4">
+                <div class="flex justify-between items-start">
+                    <span id="modal-day-badge" class="inline-flex items-center rounded-full bg-clay-100 px-2.5 py-0.5 text-xs font-medium text-clay-800">Day 1</span>
+                    <button onclick="closeModal()" class="text-stone-400 hover:text-stone-600 transition-colors">
+                        <span class="text-2xl">&times;</span>
+                    </button>
+                </div>
+                
+                <h3 id="modal-title" class="text-xl md:text-2xl font-bold text-stone-900 leading-tight">Judul Konten Disini</h3>
+                
+                <div class="bg-stone-50 p-4 rounded-lg border border-stone-100">
+                    <p id="modal-caption" class="text-stone-600 whitespace-pre-wrap leading-relaxed">Isi caption akan muncul di sini...</p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 pt-4 border-t border-stone-100">
+                    <button onclick="copyCaption()" class="flex-1 inline-flex justify-center items-center px-4 py-2 border border-stone-300 shadow-sm text-sm font-medium rounded-lg text-stone-700 bg-white hover:bg-stone-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-clay-500 transition-colors">
+                        <span class="mr-2">📋</span> Copy Caption
+                    </button>
+                    <button id="modal-toggle-btn" onclick="toggleStatusFromModal()" class="flex-1 inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-stone-800 hover:bg-stone-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-stone-500 transition-colors">
+                        <span class="mr-2">✅</span> Tandai Selesai
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA STORE ---
+        const contentData = [
+            // MINGGU 1: Awareness & Edukasi Dasar
+            { day: 1, week: 1, type: "Edukasi", title: "Jawab Jujur: Kapan Terakhir Kali Kamu Merasa Utuh?", caption: "Perjalanan hipnoterapi kita adalah tentang kembali menemukan diri yang utuh, yang mungkin sudah lama tertutup oleh beban emosi. Sebelum memulai Road to City, mari kita kenali lebih dalam: apa itu hipnoterapi, dan mengapa ia menjadi jembatan menuju kedamaian batin. Ini bukan sulap, tapi sebuah ilmu yang mengubah hidup." },
+            { day: 2, week: 1, type: "Edukasi", title: "30 Detik Memahami Hipnoterapi (Bukan Tidur!)", caption: "Secara sederhana, hipnoterapi adalah proses mengakses pikiran bawah sadar saat kamu berada dalam kondisi rileks mendalam. Ini seperti saat kamu asyik menonton film sampai lupa lingkungan sekitar, tapi kamu tetap sadar sepenuhnya. Tujuannya adalah mencari akar masalah dan mengganti pola pikir negatif dengan yang lebih memberdayakan." },
+            { day: 3, week: 1, type: "Awareness", title: "Stop! Tonton Ini Kalau Kamu Merasa Terlalu 'Sempurna' di Luar", caption: "Siapa yang cocok untuk ikut hipnoterapi? Jawabannya: Siapa pun yang lelah bersembunyi di balik topeng 'baik-baik saja'. Jika kamu merasa ada konflik batin, kesulitan mengontrol emosi, atau terjebak dalam kebiasaan merusak, kamu adalah orang yang tepat. Kita akan membereskan konflik internal itu bersama-sama." },
+            { day: 4, week: 1, type: "Awareness", title: "Tanda Alarm: 3 Hal Sepele Ini Jeritan Minta Healing", caption: "Sering merasa cepat marah tanpa alasan jelas, kesulitan tidur yang sudah jadi teman harian, atau selalu mengulang pola hubungan yang sama? Ini bukan kebetulan, tapi sinyal dari pikiran bawah sadar bahwa ada yang harus diperbaiki. Jangan abaikan bisikan ini, ia adalah pintu awal menuju pemulihan." },
+            { day: 5, week: 1, type: "Edukasi", title: "Mitos vs Fakta Hipnoterapi: Mana yang Bikin Ragu?", caption: "Banyak yang takut hipnoterapi karena mitos dikendalikan atau rahasia terbongkar. Faktanya, kamu 100% memegang kendali dan hanya akan mengungkapkan apa yang kamu izinkan. Mari luruskan pemahaman agar kamu bisa melangkah maju tanpa dibayangi ketakutan yang tidak beralasan." },
+            { day: 6, week: 1, type: "Awareness", title: "3 Masalah Klien Paling Umum (Mungkin Ini Masalahmu)", caption: "Dari kecemasan berlebihan, fobia spesifik, hingga rasa tidak layak (low self-worth) yang menghambat karier, masalah emosi ini sangat umum. Kami di sini bukan untuk menghakimi, melainkan untuk membantumu menemukan kejelasan dan kekuatan untuk melepaskan beban-beban tersebut." },
+            { day: 7, week: 1, type: "Promo", title: "Road to City: Membawa Kedamaian ke Kotamu!", caption: "Kami siap mengunjungi beberapa kota untuk memberikan sesi hipnoterapi privat dan kolektif. Ini adalah kesempatanmu untuk memulai perjalanan healing tanpa harus jauh-jauh. Nantikan pengumuman kota-kota yang akan kami kunjungi dan bersiaplah untuk perubahan nyata." },
+
+            // MINGGU 2: Problem Awareness
+            { day: 8, week: 2, type: "Problem", title: "Jebakan Overthinking: Kenapa Selalu Berputar?", caption: "Siklus overthinking seringkali bukan tentang masalah hari ini, melainkan tentang ketakutan yang belum terselesaikan dari masa lalu. Ia membuatmu lelah tanpa bergerak. Kita akan cari tahu akar penyebabnya di pikiran bawah sadar, sehingga kamu bisa keluar dari siklus yang melelahkan ini." },
+            { day: 9, week: 2, type: "Problem", title: "Luka Masa Kecil yang Masih 'Ikut' Sampai Dewasa", caption: "Mungkin kamu sudah melupakannya, tapi luka pengabaian atau kritik di masa kecil seringkali menciptakan 'filter' negatif di masa kini. Filter ini yang membuatmu sulit percaya diri atau takut mengambil risiko. Mari kita akui dan berikan ruang untuk luka ini sembuh." },
+            { day: 10, week: 2, type: "Problem", title: "Emosi yang Dipendam Itu Tidak Hilang, Hanya Pindah", caption: "Berpura-pura kuat dan menyimpan kesedihan atau kemarahan hanya akan membuat emosi itu menumpuk. Ibaratnya, emosi itu tidak hilang, hanya pindah ke ruangan bawah sadar dan sewaktu-waktu meledak. Hipnoterapi membantu mengeluarkan emosi terpendam ini dengan aman dan damai." },
+            { day: 11, week: 2, type: "Problem", title: "Ciri-ciri Emotional Burnout yang Sering Dianggap Normal", caption: "Rasa lelah yang tidak hilang meski sudah tidur cukup, gairah hidup yang meredup, dan sinisme yang meninggi adalah tanda kelelahan emosional. Tubuh dan pikiranmu butuh istirahat, bukan hanya tidur, tapi istirahat dari konflik batin. Jangan tunda, izinkan dirimu beristirahat sepenuhnya." },
+            { day: 12, week: 2, type: "Problem", title: "Takut Gagal: Apakah Itu Ketakutanmu yang Sejati?", caption: "Di balik ketakutan gagal, seringkali tersembunyi rasa takut akan penolakan, penilaian, atau rasa tidak layak. Ketakutan ini diinstal oleh pengalaman masa lalu. Kita akan masuk ke sana, melihatnya dengan mata dewasa, dan membebaskanmu dari belenggu tersebut." },
+            { day: 13, week: 2, type: "Problem", title: "Kenapa Hidup Stagnan Walau Sudah Berusaha Keras?", caption: "Jika kamu sudah mencoba segala cara tapi tetap merasa tidak maju, mungkin ada 'rem tangan' tak terlihat di pikiran bawah sadarmu. Rem tangan ini adalah program lama yang bertentangan dengan tujuanmu saat ini. Mari kita lepaskan rem itu agar perjalanan hidupmu lebih mulus." },
+            { day: 14, week: 2, type: "Engagement", title: "Satu Pertanyaan Introspeksi Malam Ini", caption: "Ambil jeda, tarik napas dalam, dan tanyakan pada diri sendiri: Apa yang paling ingin kamu ubah? Bukan tentang hasil besar, tapi perubahan rasa di dalam dirimu. Mengenali masalah adalah 50% dari solusi. Kami siap mendengarkan dan berjalan bersamamu di Road to City." },
+
+            // MINGGU 3: Trust Building
+            { day: 15, week: 3, type: "Trust", title: "Testimoni: Dari Sulit Tidur, Kini Pulas Tanpa Obat", caption: "Dulu, X (inisial) harus minum obat untuk bisa tidur. Setelah 2 sesi, ia menemukan akar kecemasannya dan kini bisa tidur nyenyak. Perubahan terbesar bukan pada hasil, tapi pada kedamaian yang ia rasakan. Cerita ini adalah bukti bahwa pikiranmu memiliki potensi penyembuhan luar biasa." },
+            { day: 16, week: 3, type: "Trust", title: "Inside The Session: Apa yang Terjadi Saat Hipnoterapi?", caption: "Kamu akan duduk/berbaring dengan nyaman, mendengarkan panduan suaraku untuk mencapai kondisi rileks mendalam. Tidak ada yang menakutkan, hanya eksplorasi diri yang damai. Kami akan menggunakan teknik yang teruji untuk memproses emosi dan pengalaman masa lalu." },
+            { day: 17, week: 3, type: "Trust", title: "Kenapa Hipnoterapi Adalah Metode Healing Aman", caption: "Keamanan adalah prioritas utama. Kamu tidak akan melakukan apa pun yang bertentangan dengan nilai-nilaimu. Proses ini aman karena melibatkan kolaborasi penuh antara kamu dan terapis. Kami hanya memandu, keputusan ada di tanganmu." },
+            { day: 18, week: 3, type: "Trust", title: "Before-After Emosional: Bukan Selesai, Tapi Rasa Berubah", caption: "Bayangkan, perasaan yang tadinya berat seperti batu kini terasa ringan seperti kapas. Inilah Before-After emosional. Rasa lega, penerimaan diri yang tulus, dan pandangan baru terhadap masalah lama. Ini adalah hadiah dari keberanianmu untuk memproses." },
+            { day: 19, week: 3, type: "Trust", title: "Alasan Personal Saya Memilih Menjadi Hypnotherapist", caption: "Setiap terapis punya kisah. Saya memilih jalan ini karena saya percaya pada kekuatan transformatif pikiran manusia. Saya ingin menjadi jembatan bagi mereka yang merasa tersesat untuk kembali ke rumah, yaitu diri mereka sendiri. Misi ini yang membawa saya di Road to City." },
+            { day: 20, week: 3, type: "Edukasi", title: "Teknik Regresi Usia: Mengatasi Luka Masa Lalu", caption: "Dalam kondisi hipnosis, kita bisa 'kembali' ke momen kunci di masa lalu (regresi usia) untuk melihatnya dari sudut pandang dewasa. Kita tidak mengubah masa lalu, tapi mengubah dampaknya pada emosimu hari ini. Ini adalah metode yang sangat efektif untuk melepaskan beban lama." },
+            { day: 21, week: 3, type: "Trust", title: "Behind The Scene: Persiapan Road to City", caption: "Setiap sesi di kota yang kami kunjungi dipersiapkan dengan hati-hati, mulai dari penyediaan ruangan yang nyaman, musik yang menenangkan, hingga menyiapkan energi terbaik. Kami ingin kamu merasa diterima dan nyaman, seperti di rumah sendiri." },
+
+            // MINGGU 4: Value + Closing
+            { day: 22, week: 4, type: "Value", title: "Manfaat Setelah Sesi: Seperti 'Restart' Pikiran", caption: "Klien sering melaporkan merasa lebih ringan, pikiran lebih jernih, dan reaksi emosional yang lebih tenang terhadap pemicu lama. Inilah hasil dari harmonisasi pikiran sadar dan bawah sadar. Kamu akan merasa lebih siap menghadapi tantangan hidup." },
+            { day: 23, week: 4, type: "Value", title: "3 Hal Ini Sering Bikin Proses Healing Terasa Gagal", caption: "Healing bisa terasa gagal jika kamu tidak konsisten, mengharapkan hasil instan, atau tidak mau jujur pada diri sendiri. Hipnoterapi adalah percepatan, tapi komitmenmu adalah kuncinya. Kita akan memastikan kamu memahami peranmu dalam proses ini." },
+            { day: 24, week: 4, type: "Value", title: "Masalah Ini Selesai dalam 1–3 Sesi: Ini Realita!", caption: "Masalah spesifik seperti fobia ringan, kebiasaan buruk yang belum mendarah daging, atau kecemasan yang baru muncul seringkali bisa diselesaikan dalam waktu singkat. Karena kita langsung menyentuh akarnya, perubahan bisa terjadi lebih cepat daripada yang kamu bayangkan." },
+            { day: 25, week: 4, type: "Edukasi", title: "QnA Cepat: 'Bisa Bangunkan Diri Sendiri dari Hipnosis?'", caption: "Tentu saja! Kamu bisa membuka mata kapan pun kamu mau. Jika ada pertanyaan lain yang masih mengganjal, tulis di kolom komentar. Kami akan jawab jujur agar kamu benar-benar yakin sebelum memutuskan untuk bergabung di Road to City." },
+            { day: 26, week: 4, type: "Tips", title: "Quick Technique: 1 Menit Self-Calming saat Panik", caption: "Saat kecemasan datang, coba teknik 5-4-3-2-1: Sebutkan 5 hal yang kamu lihat, 4 hal yang kamu sentuh, 3 hal yang kamu dengar, 2 hal yang kamu cium, dan 1 hal yang kamu rasakan. Ini adalah jangkar sederhana untuk menarik dirimu kembali ke momen saat ini." },
+            { day: 27, week: 4, type: "Trust", title: "Cerita Perubahan: Dari Pesimis Jadi Pengambil Keputusan", caption: "Klien Z dulunya selalu menunda dan ragu mengambil keputusan. Setelah sesi, ia menemukan bahwa keraguannya berasal dari ketakutan akan kritikan orang tua. Setelah melepaskan program itu, ia kini menjadi pengambil keputusan yang tegas dan percaya diri." },
+            { day: 28, week: 4, type: "Promo", title: "Sisa Kuota Terakhir di Kota Prioritas: Jangan Terlewat!", caption: "Kami umumkan bahwa kuota sesi privat untuk kota A dan kota B sudah hampir penuh. Ini adalah pengingat terakhir untuk mengamankan tempatmu dan memulai healing yang sudah lama tertunda. Cek link di bio untuk pendaftaran." },
+            { day: 29, week: 4, type: "Promo", title: "Flash Promo Road to City: Diskon Spesial!", caption: "Khusus menyambut Road to City, kami memberikan diskon khusus atau paket sesi tambahan gratis untuk 5 orang tercepat yang mendaftar. Gunakan kesempatan ini untuk berinvestasi pada kedamaian batinmu dengan harga yang lebih terjangkau." },
+            { day: 30, week: 4, type: "Closing", title: "Akhir Road to City Bukan Akhir Perjalananmu", caption: "Perjalanan healing sesungguhnya adalah perjalanan seumur hidup. Meskipun Road to City telah berakhir, bekal yang kamu dapatkan akan selalu menemanimu. Ambil langkah pertama, pendaftaran sesi reguler masih dibuka. Sampai jumpa di perjalanan yang lebih tenang!" },
+        ];
+
+        const weekDetails = {
+            1: { title: "Minggu 1: Awareness & Edukasi", desc: "Membangun fondasi pemahaman tentang hipnoterapi dan mengundang audiens untuk mulai mengenali kebutuhan batin mereka." },
+            2: { title: "Minggu 2: Problem Awareness", desc: "Menggali lebih dalam masalah sehari-hari yang berakar dari pikiran bawah sadar agar audiens merasa relevan." },
+            3: { title: "Minggu 3: Trust Building", desc: "Membangun kepercayaan melalui transparansi proses, testimoni, dan kisah personal terapis." },
+            4: { title: "Minggu 4: Value + Closing", desc: "Menunjukkan manfaat nyata, mengatasi keraguan, dan memberikan penawaran terbatas untuk konversi." }
+        };
+
+        // State
+        let currentWeek = 1;
+        let completedDays = JSON.parse(localStorage.getItem('roadToCityCompleted')) || [];
+        let currentModalDayId = null;
+
+        // --- CHART INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initCharts();
+            renderCalendar(1);
+            updateProgress();
+        });
+
+        function initCharts() {
+            // Data Processing for Charts
+            const pillarCounts = { 'Edukasi': 0, 'Problem/Awareness': 0, 'Trust': 0, 'Value/Promo': 0 };
+            contentData.forEach(d => {
+                if(d.type === 'Edukasi' || d.type === 'Tips') pillarCounts['Edukasi']++;
+                else if(d.type === 'Problem' || d.type === 'Awareness') pillarCounts['Problem/Awareness']++;
+                else if(d.type === 'Trust' || d.type === 'Engagement') pillarCounts['Trust']++;
+                else pillarCounts['Value/Promo']++;
+            });
+
+            // Chart 1: Pillars (Doughnut)
+            const ctxPillar = document.getElementById('pillarChart').getContext('2d');
+            new Chart(ctxPillar, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(pillarCounts),
+                    datasets: [{
+                        data: Object.values(pillarCounts),
+                        backgroundColor: ['#d09880', '#57534e', '#a8a29e', '#e7e5e4'], // Clay-400, Stone-600, Stone-400, Stone-200
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { family: 'Outfit' }, boxWidth: 12 } }
+                    },
+                    cutout: '70%'
+                }
+            });
+
+            // Chart 2: Emotional Arc (Line) - Simulated Data based on Strategy
+            const ctxEmotional = document.getElementById('emotionalChart').getContext('2d');
+            
+            // Map days to "Intensity/Funnel Stage"
+            // 1-7 (Awareness): Low intensity, high curiosity
+            // 8-14 (Problem): High intensity (Pain points)
+            // 15-21 (Trust): Medium intensity (Calm assurance)
+            // 22-30 (Action): High intensity (Urgency)
+            
+            const labels = contentData.map(d => `H${d.day}`);
+            const dataPoints = contentData.map(d => {
+                if(d.week === 1) return 3; // Curiosity
+                if(d.week === 2) return 7; // Pain/Relatability
+                if(d.week === 3) return 5; // Trust/Calm
+                return 8; // Urgency/Value
+            });
+
+            new Chart(ctxEmotional, {
+                type: 'line',
+                data: {
+                    labels: labels.filter((_, i) => i % 2 === 0), // Show every other label for space
+                    datasets: [{
+                        label: 'Intensitas Emosional/Sales',
+                        data: dataPoints.filter((_, i) => i % 2 === 0),
+                        borderColor: '#c37e61', // Clay-500
+                        backgroundColor: 'rgba(195, 126, 97, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        pointRadius: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { display: false, min: 0, max: 10 },
+                        x: { grid: { display: false } }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { 
+                            callbacks: {
+                                label: function(context) {
+                                    const val = context.raw;
+                                    if(val <= 4) return "Tahap: Eksplorasi & Edukasi";
+                                    if(val <= 6) return "Tahap: Kepercayaan & Koneksi";
+                                    return "Tahap: Validasi Masalah & Aksi";
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- CALENDAR LOGIC ---
+
+        function switchWeek(weekNum) {
+            currentWeek = weekNum;
+            
+            // Update Tabs
+            for(let i=1; i<=4; i++) {
+                const btn = document.getElementById(`tab-week-${i}`);
+                if(i === weekNum) {
+                    btn.className = "flex-1 md:flex-none px-4 py-2 text-sm font-medium rounded-md transition-all whitespace-nowrap bg-white text-stone-800 shadow-sm";
+                } else {
+                    btn.className = "flex-1 md:flex-none px-4 py-2 text-sm font-medium rounded-md transition-all whitespace-nowrap text-stone-500 hover:text-stone-700 hover:bg-stone-200/50";
+                }
+            }
+
+            // Update Header info
+            document.getElementById('week-title').textContent = weekDetails[weekNum].title;
+            document.getElementById('week-desc').textContent = weekDetails[weekNum].desc;
+            document.getElementById('week-number').textContent = `0${weekNum}`;
+
+            renderCalendar(weekNum);
+        }
+
+        function renderCalendar(weekNum) {
+            const grid = document.getElementById('content-grid');
+            grid.innerHTML = '';
+            
+            const weekData = contentData.filter(d => d.week === weekNum);
+
+            weekData.forEach(item => {
+                const isDone = completedDays.includes(item.day);
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-xl p-5 border ${isDone ? 'border-green-200 bg-green-50/30' : 'border-stone-100'} shadow-sm card-hover cursor-pointer flex flex-col justify-between h-full transition-all duration-300`;
+                card.onclick = (e) => {
+                    if(!e.target.closest('button')) openModal(item.day);
+                };
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getTypeColor(item.type)}">
+                                ${item.type}
+                            </span>
+                            <span class="text-xs text-stone-400 font-mono">Day ${item.day}</span>
+                        </div>
+                        <h4 class="font-semibold text-stone-800 leading-snug mb-2 ${isDone ? 'line-through text-stone-400' : ''}">${item.title}</h4>
+                        <p class="text-xs text-stone-500 line-clamp-3">${item.caption}</p>
+                    </div>
+                    <div class="mt-4 flex justify-between items-center border-t border-stone-50 pt-3">
+                        <button onclick="toggleStatus(${item.day}, this)" class="text-xs font-medium flex items-center gap-1 ${isDone ? 'text-green-600' : 'text-stone-400 hover:text-stone-600'} transition-colors">
+                            <span class="text-lg">${isDone ? '☑' : '☐'}</span> ${isDone ? 'Selesai' : 'Tandai Selesai'}
+                        </button>
+                        <span class="text-xs text-stone-300">Lihat Detail &rarr;</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function getTypeColor(type) {
+            if(type === 'Edukasi' || type === 'Tips') return 'bg-blue-50 text-blue-700';
+            if(type === 'Problem' || type === 'Awareness') return 'bg-orange-50 text-orange-700';
+            if(type === 'Trust' || type === 'Engagement') return 'bg-green-50 text-green-700';
+            return 'bg-clay-100 text-clay-700'; // Value/Promo
+        }
+
+        // --- INTERACTION LOGIC ---
+
+        function toggleStatus(dayId, btnElement) {
+            const index = completedDays.indexOf(dayId);
+            if(index > -1) {
+                completedDays.splice(index, 1); // Remove
+            } else {
+                completedDays.push(dayId); // Add
+            }
+            localStorage.setItem('roadToCityCompleted', JSON.stringify(completedDays));
+            updateProgress();
+            
+            // Re-render current view to update UI state
+            renderCalendar(currentWeek); 
+            
+            // If modal is open, update modal button
+            if(currentModalDayId === dayId) {
+                updateModalButtonState(dayId);
+            }
+        }
+
+        function toggleStatusFromModal() {
+            if(currentModalDayId) {
+                toggleStatus(currentModalDayId, null);
+            }
+        }
+
+        function updateProgress() {
+            const count = completedDays.length;
+            const percentage = (count / 30) * 100;
+            
+            document.getElementById('progress-text').textContent = `${count}/30 Selesai`;
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+        }
+
+        // --- MODAL LOGIC ---
+
+        function openModal(dayId) {
+            const data = contentData.find(d => d.day === dayId);
+            if(!data) return;
+
+            currentModalDayId = dayId;
+            document.getElementById('modal-day-badge').textContent = `Day ${data.day} • ${data.type}`;
+            document.getElementById('modal-title').textContent = data.title;
+            document.getElementById('modal-caption').textContent = data.caption;
+            
+            updateModalButtonState(dayId);
+
+            const modal = document.getElementById('detail-modal');
+            modal.classList.remove('hidden');
+        }
+
+        function updateModalButtonState(dayId) {
+            const isDone = completedDays.includes(dayId);
+            const btn = document.getElementById('modal-toggle-btn');
+            if(isDone) {
+                btn.innerHTML = '<span class="mr-2">↩</span> Belum Selesai';
+                btn.className = "flex-1 inline-flex justify-center items-center px-4 py-2 border border-stone-300 shadow-sm text-sm font-medium rounded-lg text-stone-700 bg-white hover:bg-stone-50 transition-colors";
+            } else {
+                btn.innerHTML = '<span class="mr-2">✅</span> Tandai Selesai';
+                btn.className = "flex-1 inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-stone-800 hover:bg-stone-900 transition-colors";
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('detail-modal').classList.add('hidden');
+            currentModalDayId = null;
+        }
+
+        function copyCaption() {
+            const text = document.getElementById('modal-caption').textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = document.querySelector('button[onclick="copyCaption()"]');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<span class="mr-2">✨</span> Tersalin!';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                }, 2000);
+            });
+        }
+
+        // Close modal on outside click
+        document.getElementById('detail-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'detail-modal') closeModal();
+        });
+
+    </script>
+</body>
+</html>
